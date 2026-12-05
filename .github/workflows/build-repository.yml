@@ -4,6 +4,11 @@ on:
   repository_dispatch:
     types: [addon-release]
   workflow_dispatch:
+    inputs:
+      repositories:
+        description: "GitHub owner/repo names to rebuild (comma or whitespace separated); empty builds all"
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -35,15 +40,12 @@ jobs:
           # Settings > Secrets and variables > Actions > Variables.
           # When set, it replaces the default list below.
           ADDON_SOURCES: ${{ vars.ADDON_SOURCES }}
+          # Optional Git sources for repository add-ons, using the same format.
+          REPOSITORY_SOURCES: ${{ vars.REPOSITORY_SOURCES }}
+          SOURCE_REPO: ${{ github.event.client_payload.repository }}
+          SELECTED_REPOSITORIES: ${{ inputs.repositories }}
         run: |
-          default_sources="https://github.com/shinn5112/plugin.video.crunchyroll.git#main
-          https://github.com/shinn5112/kodi-hdmi-cec-power-controls.git#main"
-          sources="${ADDON_SOURCES:-$default_sources}"
-          # Strip CRs (the GitHub UI may save CRLF) and disable globbing before word-splitting
-          sources=$(printf '%s' "$sources" | tr -d '\r')
-          set -f
-          # shellcheck disable=SC2086
-          python scripts/create_repository.py --no-parallel src/repository.shinn5112 $sources
+          python scripts/build_repository.py
 
       - name: Commit and push changes
         env:

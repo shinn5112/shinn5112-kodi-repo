@@ -384,7 +384,26 @@ def create_repository(
         info_path,
         checksum_path,
         is_compressed,
-        no_parallel):
+        no_parallel,
+        repository_locations=None,
+        update=False):
+    repository_locations = repository_locations or []
+    addon_count = len(addon_locations)
+    addon_locations = list(addon_locations) + list(repository_locations)
+    if update:
+        opener = gzip.open if is_compressed else open
+        with opener(info_path, 'rb') as info_file:
+            root = xml.etree.ElementTree.parse(info_file).getroot()
+        if root.tag != 'addons':
+            raise RuntimeError('Invalid repository catalog: {}'.format(info_path))
+        existing_ids = [element.get('id') for element in root]
+        if (any(element.tag != 'addon' or not element.get('id')
+                for element in root) or
+                len(existing_ids) != len(set(existing_ids))):
+            raise RuntimeError('Invalid or duplicate add-ons in catalog: {}'.format(
+                info_path))
+    else:
+        root = xml.etree.ElementTree.Element('addons')
     # Import git lazily.
     if any(is_url(addon_location) for addon_location in addon_locations):
         try:
@@ -424,10 +443,27 @@ def create_repository(
                 raise result.exc_info[1]
             metadata.append(result.addon_metadata)
 
-    # Generate the addons.xml file.
-    root = xml.etree.ElementTree.Element('addons')
+    for addon_metadata in metadata[addon_count:]:
+        if not any(
+                extension.get('point') == 'xbmc.addon.repository'
+                for extension in addon_metadata.root.findall('extension')):
+            raise RuntimeError(
+                'Repository source is not a Kodi repository add-on: {}'.format(
+                    addon_metadata.id))
+
+    updated_ids = [addon_metadata.id for addon_metadata in metadata]
+    if len(updated_ids) != len(set(updated_ids)):
+        raise RuntimeError('Multiple sources produced the same add-on ID')
+
+    # Replace updated entries in place, preserving all other catalog entries.
+    replacements = {addon_metadata.id: addon_metadata.root
+                    for addon_metadata in metadata}
+    for index, element in enumerate(root):
+        if element.get('id') in replacements:
+            root[index] = replacements.pop(element.get('id'))
     for addon_metadata in metadata:
-        root.append(addon_metadata.root)
+        if addon_metadata.id in replacements:
+            root.append(replacements.pop(addon_metadata.id))
     tree = xml.etree.ElementTree.ElementTree(root)
     if is_compressed:
         info_file = gzip.open(info_path, 'wb')
@@ -468,6 +504,17 @@ def main():
         help='''Build add-on sources serially,
                 which also makes error diagnosis easier''')
     parser.add_argument(
+        '--repository-source',
+        action='append',
+        default=[],
+        metavar='SOURCE',
+        help='''Location of a Kodi repository add-on; may be specified
+                multiple times and uses the same formats as ADDON''')
+    parser.add_argument(
+        '--update',
+        action='store_true',
+        help='Update the existing catalog, preserving other add-ons')
+    parser.add_argument(
         'addon',
         nargs='*',
         metavar='ADDON',
@@ -494,7 +541,9 @@ def main():
         info_path,
         checksum_path,
         args.compressed,
-        args.no_parallel)
+        args.no_parallel,
+        args.repository_source,
+        args.update)
 
 
 if __name__ == "__main__":

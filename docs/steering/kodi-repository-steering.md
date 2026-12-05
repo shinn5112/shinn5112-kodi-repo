@@ -84,24 +84,27 @@ Element rules:
 
 - Serve everything over HTTPS only. Kodi logs a warning for non-HTTPS URIs, and plain HTTP lets anyone serve malicious add-ons to users.
 - Keep zips verifiable (valid archives). Do not host unzipped add-on folders.
-- Treat the add-on sources listed in `ADDON_SOURCES` as trusted code: anything they contain is published to users.
+- Treat the sources listed in `ADDON_SOURCES` and `REPOSITORY_SOURCES` as trusted code: anything they contain is published to users.
 
 ## 7) Tooling: scripts/create_repository.py
 
 - Accepts local folders, local zips, or Git URLs formatted as `REPOSITORY_URL#BRANCH_OR_TAG:PATH`.
 - Options: `--datadir` (output directory), `--compressed` (gzip `addons.xml`), `--no-parallel` (serial, easier diagnostics).
+- `--update` replaces or adds built add-ons in an existing catalog, preserving all other entries.
 - Requires `gitpython` for Git URL sources.
 - It writes the zip, checksum, and copied metadata files per add-on, then `addons.xml` and `addons.xml.md5`.
 - It builds the head of the given branch, not a release tag, unless a `#tag` is given.
-- The script is third-party (GPLv2, Chad Parry) with one local modification: `copy_asset_files` (marked "Local modification"). Keep further changes minimal so upstream updates stay easy to merge.
+- The script is third-party (GPLv2, Chad Parry) with local modifications for asset copying, `--repository-source` validation, and incremental catalog updates. Keep further changes minimal so upstream updates stay easy to merge.
 
 ## 8) Automation in This Repository
 
 - [build-repository.yml](../../.github/workflows/build-repository.yml) runs on `repository_dispatch` (`addon-release`) and manually.
-- Sources come from the `ADDON_SOURCES` Actions variable (whitespace/newline-separated list). If unset, it defaults to the Crunchyroll plugin and the HDMI CEC add-on on `main`.
+- Release dispatches require `client_payload.repository` as a configured GitHub `owner/repo` and rebuild only matching sources. Manual runs rebuild all sources unless the `repositories` input lists GitHub `owner/repo` names separated by commas or whitespace. Partial runs preserve the other catalog entries and require an existing catalog.
+- Sources come from the `ADDON_SOURCES` Actions variable (whitespace/newline-separated list). If unset, it defaults to the HDMI CEC add-on on `main`.
+- Optional `REPOSITORY_SOURCES` entries use the same Git URL format and publish repository add-ons alongside those sources. The build rejects entries without an `xbmc.addon.repository` extension; it does not import their catalogs.
 - `scripts/create_repository.py` copies each add-on's `<assets>` files (icon, fanart, screenshots) to the same relative path under `<addon.id>/`. The upstream script only copies root-level `icon.png`/`fanart.jpg`.
 - Add-on zips come from `git archive`, so source repositories exclude dev-only files with `export-ignore` in `.gitattributes`.
-- The repository add-on source lives in `src/repository.shinn5112/` (kept out of the root so it does not collide with the generated `repository.shinn5112/` output directory). The workflow always builds it alongside `ADDON_SOURCES`. Its URLs point at `raw.githubusercontent.com/shinn5112/shinn5112-kodi-repo/main/`, which does not send `content-<hash>` headers, so `<hashes>` is `false`.
+- The repository add-on source lives in `src/repository.shinn5112/` (kept out of the root so it does not collide with the generated `repository.shinn5112/` output directory). Full builds include it alongside `ADDON_SOURCES`; partial builds preserve its existing entry. Its URLs point at `raw.githubusercontent.com/shinn5112/shinn5112-kodi-repo/main/`, which does not send `content-<hash>` headers, so `<hashes>` is `false`.
 - Changes are committed to `main` by `github-actions[bot]`; commits only happen when output changed.
 - Generated files (`addons.xml`, `addons.xml.md5`, add-on directories) are build output. Do not edit them by hand; they are overwritten on the next run.
 
