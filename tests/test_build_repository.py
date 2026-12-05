@@ -1,10 +1,12 @@
 import importlib.util
 import os
 from pathlib import Path
+import sys
 import unittest
 from unittest import mock
 
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 spec = importlib.util.spec_from_file_location(
     'build_repository', Path(__file__).resolve().parents[1] / 'scripts' / 'build_repository.py')
 build_repository = importlib.util.module_from_spec(spec)
@@ -44,6 +46,25 @@ class BuildRepositoryTest(unittest.TestCase):
                     build_repository.build_command(self.addons, self.repositories, selection)
         self.assertIsNone(build_repository.source_repository(
             'https://github.com.evil.example/owner/one.git'))
+
+    def test_selects_github_release_zips_by_repository_and_other_zips_by_url(self):
+        tagged = 'https://github.com/Owner/One/releases/download/v1/addon.zip'
+        latest = 'https://github.com/owner/one/releases/latest/download/repo.zip?download=1'
+        external = 'https://example.com/addon.zip?version=1'
+        addons = self.addons + [tagged, external]
+        repositories = self.repositories + [latest]
+        command = build_repository.build_command(addons, repositories, 'owner/one')
+        self.assertIn(tagged, command)
+        self.assertIn(latest, command)
+        self.assertNotIn(external, command)
+        command = build_repository.build_command(addons, repositories, external)
+        self.assertIn(external, command)
+        self.assertNotIn(tagged, command)
+        self.assertNotIn(self.addons[0], command)
+        self.assertIsNone(build_repository.source_repository(
+            'https://github.com/owner/one/archive/refs/heads/main.zip'))
+        with self.assertRaisesRegex(ValueError, 'No configured source'):
+            build_repository.build_command(addons, repositories, external.upper())
 
     def test_dispatch_requires_caller_and_uses_it_instead_of_manual_input(self):
         env = {'GITHUB_EVENT_NAME': 'repository_dispatch',

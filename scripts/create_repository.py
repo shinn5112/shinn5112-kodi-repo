@@ -9,8 +9,9 @@ and a zip archive. In addition, the repository catalog "addons.xml" is
 placed in the repository folder.
 
 Each add-on location is either a local path or a URL. If it is a local
-path, it can be to either an add-on folder or an add-on ZIP archive. If
-it is a URL, it should be to a Git repository and it should use the
+path, it can be to either an add-on folder or an add-on ZIP archive. An
+HTTPS URL whose path ends in .zip downloads an add-on ZIP archive.
+Otherwise a URL should be to a Git repository and should use the
 format:
     REPOSITORY_URL#BRANCH:PATH
 The first segment is the Git URL that would be used to clone the
@@ -42,8 +43,7 @@ Repository:
 /kodi-plugin.program.remote.control.browser.git\
 :plugin.program.remote.control.browser
 
-This script has been tested with Python 2.7.10 and Python 3.6.5. It
-depends on the GitPython module.
+Git repository sources require the GitPython module.
 """
 
 __author__ = "Chad Parry"
@@ -66,6 +66,8 @@ import stat
 import sys
 import tempfile
 import threading
+from urllib.parse import urlsplit
+from urllib.request import HTTPRedirectHandler, build_opener
 import xml.etree.ElementTree
 import zipfile
 
@@ -108,6 +110,29 @@ def get_metadata_basenames(addon_metadata):
 
 def is_url(addon_location):
     return bool(re.match(r'[A-Za-z0-9+.-]+://.', addon_location))
+
+
+def is_https_zip(addon_location):
+    parsed = urlsplit(addon_location)
+    return parsed.scheme.lower() == 'https' and parsed.path.lower().endswith('.zip')
+
+
+class HTTPSRedirectHandler(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if urlsplit(newurl).scheme.lower() != 'https':
+            raise RuntimeError('ZIP download redirected to a non-HTTPS URL')
+        return HTTPRedirectHandler.redirect_request(
+            self, req, fp, code, msg, headers, newurl)
+
+
+def fetch_addon_from_url_zip(addon_location, target_folder):
+    opener = build_opener(HTTPSRedirectHandler())
+    with tempfile.TemporaryDirectory(suffix='-addon-zip') as temp_folder:
+        zip_path = os.path.join(temp_folder, 'addon.zip')
+        with opener.open(addon_location, timeout=60) as response:
+            with open(zip_path, 'wb') as target:
+                shutil.copyfileobj(response, target)
+        return fetch_addon_from_zip(zip_path, target_folder)
 
 
 def get_posix_path(path):
@@ -321,6 +346,21 @@ def fetch_addon_from_zip(raw_addon_location, target_folder):
         metadata_file = archive.open(
             get_posix_path(os.path.join(root, INFO_BASENAME)))
         addon_metadata = parse_metadata(metadata_file)
+        if root != addon_metadata.id:
+            raise RuntimeError('Archive root must match add-on ID: {}'.format(
+                addon_metadata.id))
+        names = archive.namelist()
+        if len(names) != len(set(names)):
+            raise RuntimeError('Archive contains duplicate paths')
+        for name in names:
+            parts = name.rstrip('/').split('/')
+            if ('\\' in name or any(part in ('', '.', '..') for part in parts)):
+                raise RuntimeError('Invalid archive path: {}'.format(name))
+            if stat.S_ISLNK(archive.getinfo(name).external_attr >> 16):
+                raise RuntimeError('Archive contains a symbolic link: {}'.format(name))
+        corrupt_file = archive.testzip()
+        if corrupt_file:
+            raise RuntimeError('Corrupt archive member: {}'.format(corrupt_file))
         addon_target_folder = os.path.join(target_folder, addon_metadata.id)
 
         # Copy the metadata files.
@@ -339,6 +379,30 @@ def fetch_addon_from_zip(raw_addon_location, target_folder):
             ) as target_file:
                 shutil.copyfileobj(source_file, target_file)
 
+        for assets in addon_metadata.root.iter('assets'):
+            for element in assets:
+                relative_path = (element.text or '').strip()
+                if element.tag not in ASSET_TAGS or not relative_path:
+                    continue
+                parts = relative_path.split('/')
+                if ('\\' in relative_path or
+                        any(part in ('', '.', '..') for part in parts)):
+                    print('Skipping asset outside add-on: {}'.format(
+                        relative_path), file=sys.stderr)
+                    continue
+                try:
+                    source_file = archive.open(root + '/' + relative_path)
+                except KeyError:
+                    print('Asset not found for {}: {}'.format(
+                        addon_metadata.id, relative_path), file=sys.stderr)
+                    continue
+                target_path = os.path.join(addon_target_folder, *parts)
+                target_dir = os.path.dirname(target_path)
+                if not os.path.isdir(target_dir):
+                    os.makedirs(target_dir)
+                with source_file, open(target_path, 'wb') as target_file:
+                    shutil.copyfileobj(source_file, target_file)
+
     # Copy the archive.
     archive_basename = get_archive_basename(addon_metadata)
     archive_path = os.path.join(addon_target_folder, archive_basename)
@@ -352,7 +416,11 @@ def fetch_addon_from_zip(raw_addon_location, target_folder):
 
 
 def fetch_addon(addon_location, target_folder):
-    if is_url(addon_location):
+    if is_https_zip(addon_location):
+        addon_metadata = fetch_addon_from_url_zip(addon_location, target_folder)
+    elif is_url(addon_location):
+        if urlsplit(addon_location).path.lower().endswith('.zip'):
+            raise RuntimeError('Remote ZIP sources must use HTTPS')
         addon_metadata = fetch_addon_from_git(addon_location, target_folder)
     elif os.path.isdir(addon_location):
         addon_metadata = fetch_addon_from_folder(addon_location, target_folder)
@@ -405,7 +473,9 @@ def create_repository(
     else:
         root = xml.etree.ElementTree.Element('addons')
     # Import git lazily.
-    if any(is_url(addon_location) for addon_location in addon_locations):
+    if any(is_url(addon_location) and
+           not urlsplit(addon_location).path.lower().endswith('.zip')
+           for addon_location in addon_locations):
         try:
             global git
             import git
@@ -519,8 +589,8 @@ def main():
         nargs='*',
         metavar='ADDON',
         help='''Location of the add-on: either a path to a local folder or
-                to a zip archive or a URL for a Git repository with the
-                format REPOSITORY_URL#BRANCH:PATH''')
+                to a zip archive, an HTTPS ZIP URL, or a Git repository URL
+                with the format REPOSITORY_URL#BRANCH:PATH''')
     args = parser.parse_args()
 
     data_path = os.path.expanduser(args.datadir)

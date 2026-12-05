@@ -88,20 +88,20 @@ Element rules:
 
 ## 7) Tooling: scripts/create_repository.py
 
-- Accepts local folders, local zips, or Git URLs formatted as `REPOSITORY_URL#BRANCH_OR_TAG:PATH`.
+- Accepts local folders, local zips, HTTPS ZIP URLs, or Git URLs formatted as `REPOSITORY_URL#BRANCH_OR_TAG:PATH`. ZIP URLs must have a path ending in `.zip`; redirects must remain HTTPS.
 - Options: `--datadir` (output directory), `--compressed` (gzip `addons.xml`), `--no-parallel` (serial, easier diagnostics).
 - `--update` replaces or adds built add-ons in an existing catalog, preserving all other entries.
 - Requires `gitpython` for Git URL sources.
 - It writes the zip, checksum, and copied metadata files per add-on, then `addons.xml` and `addons.xml.md5`.
 - It builds the head of the given branch, not a release tag, unless a `#tag` is given.
-- The script is third-party (GPLv2, Chad Parry) with local modifications for asset copying, `--repository-source` validation, and incremental catalog updates. Keep further changes minimal so upstream updates stay easy to merge.
+- The script is third-party (GPLv2, Chad Parry) with local modifications for asset copying, ZIP downloads, `--repository-source` validation, and incremental catalog updates. Keep further changes minimal so upstream updates stay easy to merge.
 
 ## 8) Automation in This Repository
 
 - [build-repository.yml](../../.github/workflows/build-repository.yml) runs on `repository_dispatch` (`addon-release`) and manually.
-- Release dispatches require `client_payload.repository` as a configured GitHub `owner/repo` and rebuild only matching sources. Manual runs rebuild all sources unless the `repositories` input lists GitHub `owner/repo` names separated by commas or whitespace. Partial runs preserve the other catalog entries and require an existing catalog.
+- Release dispatches require `client_payload.repository` as a configured GitHub `owner/repo` and rebuild matching Git sources and GitHub release ZIP URLs. Manual runs rebuild all sources unless the `repositories` input lists GitHub `owner/repo` names or exact ZIP URLs separated by commas or whitespace. Partial runs preserve the other catalog entries and require an existing catalog.
 - Sources come from the `ADDON_SOURCES` Actions variable (whitespace/newline-separated list). If unset, it defaults to the HDMI CEC add-on on `main`.
-- Optional `REPOSITORY_SOURCES` entries use the same Git URL format and publish repository add-ons alongside those sources. The build rejects entries without an `xbmc.addon.repository` extension; it does not import their catalogs.
+- Optional `REPOSITORY_SOURCES` entries use the same Git or HTTPS ZIP URL formats and publish repository add-ons alongside those sources. The build rejects entries without an `xbmc.addon.repository` extension; it does not import their catalogs.
 - `scripts/create_repository.py` copies each add-on's `<assets>` files (icon, fanart, screenshots) to the same relative path under `<addon.id>/`. The upstream script only copies root-level `icon.png`/`fanart.jpg`.
 - Add-on zips come from `git archive`, so source repositories exclude dev-only files with `export-ignore` in `.gitattributes`.
 - The repository add-on source lives in `src/repository.shinn5112/` (kept out of the root so it does not collide with the generated `repository.shinn5112/` output directory). Full builds include it alongside `ADDON_SOURCES`; partial builds preserve its existing entry. Its URLs point at `raw.githubusercontent.com/shinn5112/shinn5112-kodi-repo/main/`, which does not send `content-<hash>` headers, so `<hashes>` is `false`.

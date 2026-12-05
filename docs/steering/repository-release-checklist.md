@@ -4,8 +4,8 @@ Use this before and after a repository rebuild. Background: [kodi-repository-ste
 
 ## A. Inputs
 
-- [ ] `ADDON_SOURCES` (or the default) lists only trusted `https://` Git URLs.
-- [ ] Optional `REPOSITORY_SOURCES` lists only trusted `https://` Git URLs for add-ons with an `xbmc.addon.repository` extension.
+- [ ] `ADDON_SOURCES` (or the default) lists only trusted `https://` Git or ZIP URLs.
+- [ ] Optional `REPOSITORY_SOURCES` lists only trusted `https://` Git or ZIP URLs for add-ons with an `xbmc.addon.repository` extension.
 - [ ] Each source's `addon.xml` is valid XML with `id`, `name`, `version`, `provider-name`.
 - [ ] Each add-on version was bumped upstream for the change being published.
 
