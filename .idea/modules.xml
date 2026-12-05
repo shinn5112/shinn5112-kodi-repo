@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/../script.module.hdmi-cec-power-controls/.idea/script.module.hdmi-cec-power-controls.iml" filepath="$PROJECT_DIR$/../script.module.hdmi-cec-power-controls/.idea/script.module.hdmi-cec-power-controls.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/shinn5112-kodi-repo.iml" filepath="$PROJECT_DIR$/.idea/shinn5112-kodi-repo.iml" />
+    </modules>
+  </component>
+</project>
