@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="skin.estuary.shinn512" version="1.0.0" name="Shinn5112's Estuary" provider-name="shinn5112 (based on Estuary by phil65, Ichabod Fletchman)">
+<addon id="skin.estuary.shinn512" version="1.1.0" name="Shinn5112's Estuary" provider-name="shinn5112 (based on Estuary by phil65, Ichabod Fletchman)">
 	<requires>
 		<import addon="xbmc.gui" version="5.17.0"/>
+		<import addon="plugin.video.streaminghub.shinn512" version="1.0.0"/>
 	</requires>
 	<extension point="xbmc.gui.skin" debugging="false">
 		<res width="1920" height="1440" aspect="4:3" default="false" folder="xml" />
@@ -23,7 +24,8 @@
 			<fanart>resources/fanart.jpg</fanart>
 		</assets>
 		<summary lang="en_GB">Estuary with a Streaming section on the home screen</summary>
-		<description lang="en_GB">A fork of Kodi's default Estuary skin (Omega) that adds a Streaming entry to the home menu. It lists installed streaming add-ons such as Crunchyroll, HIDIVE and Netflix, plus all video add-ons.</description>
-		<news>v1.0.0 - Initial release: Estuary 4.0.0 (Omega) with a Streaming home menu item</news>
+		<description lang="en_GB">A fork of Kodi's default Estuary skin (Omega) that adds a Streaming entry to the home menu. It lists the streaming add-ons you choose (via the Streaming Hub companion add-on), a Continue watching row, and all video add-ons.</description>
+		<news>v1.1.0 - Streaming section now uses the Streaming Hub companion add-on (configurable services, Continue watching)
+			v1.0.0 - Initial release: Estuary 4.0.0 (Omega) with a Streaming home menu item</news>
 	</extension>
 </addon>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="plugin.video.streaminghub.shinn512" name="Streaming Hub" version="1.0.0" provider-name="shinn5112">
+	<requires>
+		<import addon="xbmc.python" version="3.0.0"/>
+	</requires>
+	<extension point="xbmc.python.pluginsource" library="main.py">
+		<provides>video</provides>
+	</extension>
+	<extension point="xbmc.service" library="service.py"/>
+	<extension point="xbmc.addon.metadata">
+		<platform>all</platform>
+		<summary lang="en_GB">Your streaming add-ons and Continue watching in one place</summary>
+		<description lang="en_GB">Choose which video add-ons count as streaming services and track what you were watching so you can resume it. Powers the Streaming section of Shinn5112's Estuary skin, but works as a normal video add-on too.</description>
+		<license>GPL-3.0-or-later</license>
+		<source>https://github.com/shinn5112/kodi-plugin.video.streaminghub.shinn512</source>
+		<news>1.0.0: Initial release with a configurable service list and Continue watching</news>
+		<assets>
+			<icon>resources/icon.png</icon>
+			<fanart>resources/fanart.jpg</fanart>
+		</assets>
+	</extension>
+</addon>
