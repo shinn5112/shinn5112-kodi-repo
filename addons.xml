@@ -124,4 +124,31 @@
       <fanart>fanart.jpg</fanart>
     </assets>
   </extension>
+</addon><addon id="skin.estuary.shinn512" version="1.0.0" name="Shinn5112's Estuary" provider-name="shinn5112 (based on Estuary by phil65, Ichabod Fletchman)">
+	<requires>
+		<import addon="xbmc.gui" version="5.17.0" />
+	</requires>
+	<extension point="xbmc.gui.skin" debugging="false">
+		<res width="1920" height="1440" aspect="4:3" default="false" folder="xml" />
+		<res width="1920" height="1280" aspect="3:2" default="false" folder="xml" />
+		<res width="1920" height="1200" aspect="16:10" default="false" folder="xml" />
+		<res width="2040" height="1080" aspect="17:9" default="false" folder="xml" />
+		<res width="1920" height="1080" aspect="16:9" default="true" folder="xml" />
+		<res width="2560" height="1080" aspect="21:9" default="false" folder="xml" />
+		<res width="2338" height="1080" aspect="19.5:9" default="false" folder="xml" />
+		<res width="2160" height="1080" aspect="18:9" default="false" folder="xml" />
+	</extension>
+	<extension point="xbmc.addon.metadata">
+		<platform>all</platform>
+		<license>CC BY-SA 4.0, GNU GENERAL PUBLIC LICENSE Version 2.0</license>
+		<forum>http://forum.kodi.tv/</forum>
+		<source>https://github.com/shinn5112/kodi-skin.estuary.shinn512</source>
+		<assets>
+			<icon>resources/icon.png</icon>
+			<fanart>resources/fanart.jpg</fanart>
+		</assets>
+		<summary lang="en_GB">Estuary with a Streaming section on the home screen</summary>
+		<description lang="en_GB">A fork of Kodi's default Estuary skin (Omega) that adds a Streaming entry to the home menu. It lists installed streaming add-ons such as Crunchyroll, HIDIVE and Netflix, plus all video add-ons.</description>
+		<news>v1.0.0 - Initial release: Estuary 4.0.0 (Omega) with a Streaming home menu item</news>
+	</extension>
 </addon></addons>
