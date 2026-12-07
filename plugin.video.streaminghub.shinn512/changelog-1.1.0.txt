@@ -1,0 +1,5 @@
+1.1.0
+- Add-on specific integrations: Crunchyroll continue watching feed (adapters.py)
+
+1.0.0
+- Initial release: configurable streaming service list and Continue watching

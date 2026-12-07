@@ -153,7 +153,7 @@
 		<news>v1.1.0 - Streaming section now uses the Streaming Hub companion add-on (configurable services, Continue watching)
 			v1.0.0 - Initial release: Estuary 4.0.0 (Omega) with a Streaming home menu item</news>
 	</extension>
-</addon><addon id="plugin.video.streaminghub.shinn512" name="Streaming Hub" version="1.0.0" provider-name="shinn5112">
+</addon><addon id="plugin.video.streaminghub.shinn512" name="Streaming Hub" version="1.1.0" provider-name="shinn5112">
 	<requires>
 		<import addon="xbmc.python" version="3.0.0" />
 	</requires>
@@ -167,7 +167,8 @@
 		<description lang="en_GB">Choose which video add-ons count as streaming services and track what you were watching so you can resume it. Powers the Streaming section of Shinn5112's Estuary skin, but works as a normal video add-on too.</description>
 		<license>GPL-3.0-or-later</license>
 		<source>https://github.com/shinn5112/kodi-plugin.video.streaminghub.shinn512</source>
-		<news>1.0.0: Initial release with a configurable service list and Continue watching</news>
+		<news>1.1.0: Add-on specific integrations (Crunchyroll continue watching)
+			1.0.0: Initial release with a configurable service list and Continue watching</news>
 		<assets>
 			<icon>resources/icon.png</icon>
 			<fanart>resources/fanart.jpg</fanart>
