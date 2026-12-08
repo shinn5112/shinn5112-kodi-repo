@@ -1,5 +1,0 @@
-1.0.1
-- Require Pi5Neo 1.2.0; report SPI open failures
-
-1.0.0
-- Initial release
