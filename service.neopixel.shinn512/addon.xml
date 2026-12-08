@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="service.neopixel.shinn512" name="NeoPixel Control" version="1.0.0" provider-name="shinn5112">
+<addon id="service.neopixel.shinn512" name="NeoPixel Control" version="1.0.1" provider-name="shinn5112">
 	<requires>
 		<import addon="xbmc.python" version="3.0.0"/>
-		<import addon="script.module.pi5neo" version="1.1.0"/>
+		<import addon="script.module.pi5neo" version="1.2.0"/>
 	</requires>
 	<extension point="xbmc.service" library="service.py"/>
 	<extension point="xbmc.python.script" library="script.py">
@@ -14,7 +14,8 @@
 		<description lang="en_GB">Drives a configurable number of NeoPixels over SPI using the Pi5Neo library. Choose the number of LEDs, brightness, colour and an effect in the settings, or control the strip from skins and other add-ons with RunScript. Requires SPI enabled and permission to use /dev/spidev0.0 for the user running Kodi.</description>
 		<license>GPL-3.0-or-later</license>
 		<source>https://github.com/shinn5112/kodi-service.neopixel.shinn512</source>
-		<news>1.0.0: Initial release with solid, rainbow, breathing and chase modes</news>
+		<news>1.0.1: Require Pi5Neo 1.2.0 and report SPI open failures
+			1.0.0: Initial release with solid, rainbow, breathing and chase modes</news>
 		<assets>
 			<icon>resources/icon.png</icon>
 			<fanart>resources/fanart.jpg</fanart>
