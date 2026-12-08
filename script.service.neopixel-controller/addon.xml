@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="script.service.neopixel-controller" name="NeoPixel Controller" version="1.2.1" provider-name="shinn5112">
+<addon id="script.service.neopixel-controller" name="NeoPixel Controller" version="1.3.0" provider-name="shinn5112">
 	<requires>
 		<import addon="xbmc.python" version="3.0.0"/>
 		<import addon="script.module.pi5neo" version="1.2.0"/>
@@ -14,7 +14,8 @@
 		<description lang="en_GB">Drives a configurable number of NeoPixels over SPI using the Pi5Neo library. Choose the number of LEDs, brightness, colour and an effect in the settings, or control the strip from skins and other add-ons with RunScript. Requires SPI enabled and permission to use /dev/spidev0.0 for the user running Kodi.</description>
 		<license>GPL-3.0-or-later</license>
 		<source>https://github.com/shinn5112/kodi-script.service.neopixel-controller</source>
-		<news>1.2.1: Activity changes are driven by Kodi player events instead of polling.
+		<news>1.3.0: Paused, screensaver (including display off) and sleep activities.
+1.2.1: Activity changes are driven by Kodi player events instead of polling.
 1.2.0: Playing activity for video playback.
 1.1.0: Startup, idle and default activities, each with its own light mode. Settings inherit from the default activity.
 1.0.0: Initial release with solid, rainbow, breathing and chase modes</news>
